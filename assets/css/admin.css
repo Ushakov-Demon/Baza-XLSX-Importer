@@ -1,0 +1,500 @@
+/* ================================================================
+   Baza XLSX Importer — admin styles
+   Scope: body.toplevel_page_simple-xlsx-importer
+   ================================================================ */
+
+.toplevel_page_simple-xlsx-importer {
+    --xlsx-yellow:  #FFE050;
+    --xlsx-black:   #000;
+    --xlsx-white:   #fff;
+    --xlsx-text:    #1d2327;
+    --xlsx-muted:   #888;
+    --xlsx-border:  #000;
+    --xlsx-radius:  5px;
+    --xlsx-font:    system-ui, "Segoe UI", Roboto, sans-serif;
+    --xlsx-gap:     24px;
+    --xlsx-pad:     24px;
+    --xlsx-shadow:  0 0 0 4px #FFE05066;
+    --xlsx-s:       13px;
+    --xlsx-m:       15px;
+    --xlsx-l:       18px;
+    --xlsx-input-h: 36px;
+}
+
+/* ----------------------------------------------------------------
+   Page wrapper
+   ---------------------------------------------------------------- */
+
+.xlsx-page {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--xlsx-gap);
+    font-family:    var(--xlsx-font);
+    color:          var(--xlsx-text);
+    margin-top:     20px;
+    padding-bottom: 90px;
+}
+
+/* ----------------------------------------------------------------
+   Two-column layout
+   ---------------------------------------------------------------- */
+
+.xlsx-layout {
+    display:             grid;
+    grid-template-columns: 1fr 340px;
+    gap:                 var(--xlsx-gap);
+    align-items:         start;
+}
+
+.xlsx-form-col,
+.xlsx-form-col form {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--xlsx-gap);
+}
+
+/* ----------------------------------------------------------------
+   Header bar
+   ---------------------------------------------------------------- */
+
+.xlsx-header {
+    display:       flex;
+    align-items:   center;
+    gap:           14px;
+    background:    var(--xlsx-white);
+    border:        1px solid var(--xlsx-border);
+    border-radius: var(--xlsx-radius);
+    padding:       var(--xlsx-pad);
+}
+
+.xlsx-header-icon {
+    width:           42px;
+    height:          42px;
+    background:      var(--xlsx-yellow);
+    border:          1px solid var(--xlsx-border);
+    border-radius:   var(--xlsx-radius);
+    display:         flex;
+    align-items:     center;
+    justify-content: center;
+    font-size:       22px;
+    flex-shrink:     0;
+    line-height:     1;
+}
+
+.xlsx-header-title {
+    font-size:   var(--xlsx-l);
+    font-weight: 600;
+    color:       var(--xlsx-black);
+    margin:      0;
+    line-height: 1.3;
+}
+
+.xlsx-header-sub {
+    font-size: var(--xlsx-s);
+    color:     var(--xlsx-muted);
+    margin:    3px 0 0;
+}
+
+/* ----------------------------------------------------------------
+   Section card
+   ---------------------------------------------------------------- */
+
+.xlsx-section {
+    background:     var(--xlsx-white);
+    border:         1px solid var(--xlsx-border);
+    border-radius:  var(--xlsx-radius);
+    padding:        var(--xlsx-pad);
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--xlsx-gap);
+}
+
+.xlsx-section-title {
+    display:        flex;
+    align-items:    baseline;
+    gap:            10px;
+    font-size:      var(--xlsx-m);
+    font-weight:    600;
+    color:          var(--xlsx-black);
+    margin:         0;
+    padding-bottom: 10px;
+    border-bottom:  2px solid var(--xlsx-yellow);
+}
+
+.xlsx-meta-hint {
+    font-size:   var(--xlsx-s);
+    font-weight: 400;
+    color:       var(--xlsx-muted);
+}
+
+/* ----------------------------------------------------------------
+   Field
+   ---------------------------------------------------------------- */
+
+.xlsx-field {
+    display:        flex;
+    flex-direction: column;
+    gap:            6px;
+}
+
+.xlsx-label {
+    font-size:   var(--xlsx-s);
+    font-weight: 500;
+    color:       var(--xlsx-text);
+}
+
+/* ----------------------------------------------------------------
+   Inputs & selects — uniform height
+   ---------------------------------------------------------------- */
+
+.toplevel_page_simple-xlsx-importer input[type="text"],
+.toplevel_page_simple-xlsx-importer select,
+.xlsx-input {
+    font-family:   var(--xlsx-font);
+    font-size:     var(--xlsx-s);
+    height:        var(--xlsx-input-h);
+    line-height:   var(--xlsx-input-h);
+    border:        1px solid var(--xlsx-border);
+    border-radius: var(--xlsx-radius);
+    background:    var(--xlsx-white);
+    color:         var(--xlsx-text);
+    padding:       0 10px;
+    margin:        0;
+    box-sizing:    border-box;
+    transition:    box-shadow .2s;
+    outline:       0;
+    width:         100%;
+}
+
+.toplevel_page_simple-xlsx-importer input[type="text"]:focus,
+.toplevel_page_simple-xlsx-importer select:focus,
+.xlsx-input:focus {
+    box-shadow: var(--xlsx-shadow);
+}
+
+/* drag-over highlight */
+.xlsx-input.drag-over {
+    box-shadow: 0 0 0 3px var(--xlsx-yellow);
+    background: #fffde7;
+}
+
+/* ----------------------------------------------------------------
+   Duplicate row
+   ---------------------------------------------------------------- */
+
+.xlsx-row {
+    display:     flex;
+    align-items: center;
+    gap:         10px;
+}
+
+.xlsx-row .xlsx-input { flex: 1; }
+
+.xlsx-arrow {
+    font-size:   18px;
+    color:       var(--xlsx-muted);
+    flex-shrink: 0;
+}
+
+/* ----------------------------------------------------------------
+   Mapping rows
+   ---------------------------------------------------------------- */
+
+.xlsx-map-rows {
+    display:        flex;
+    flex-direction: column;
+    gap:            10px;
+}
+
+.xlsx-map-row {
+    display:     flex;
+    align-items: center;
+    gap:         8px;
+}
+
+.xlsx-map-row .xlsx-input   { flex: 1 1 0; min-width: 0; }
+.xlsx-map-row .xlsx-type-select { flex: 0 0 90px; width: 90px; }
+.xlsx-map-row .xlsx-btn-sm  { flex-shrink: 0; }
+
+/* ----------------------------------------------------------------
+   Buttons
+   ---------------------------------------------------------------- */
+
+.xlsx-btn {
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    border:          1px solid var(--xlsx-border);
+    border-radius:   var(--xlsx-radius);
+    background:      var(--xlsx-yellow);
+    color:           var(--xlsx-black);
+    font-family:     var(--xlsx-font);
+    font-size:       var(--xlsx-s);
+    font-weight:     600;
+    padding:         0 16px;
+    height:          var(--xlsx-input-h);
+    cursor:          pointer;
+    outline:         0;
+    transition:      background .2s, color .2s;
+    white-space:     nowrap;
+    text-decoration: none;
+}
+
+.xlsx-btn:hover,
+.xlsx-btn:focus {
+    background: var(--xlsx-black);
+    color:      var(--xlsx-yellow);
+}
+
+.xlsx-btn-sm {
+    width:       34px;
+    padding:     0;
+    font-size:   18px;
+    font-weight: 400;
+}
+
+.xlsx-btn-outline {
+    background:   var(--xlsx-white);
+    border:       2px solid var(--xlsx-black);
+    font-weight:  600;
+}
+
+.xlsx-btn-outline:hover,
+.xlsx-btn-outline:focus {
+    background: var(--xlsx-yellow);
+    color:      var(--xlsx-black);
+}
+
+.xlsx-btn-submit {
+    position:  fixed;
+    right:     35px;
+    bottom:    35px;
+    z-index:   99999;
+    padding:   0 40px;
+    height:    50px;
+    font-size: var(--xlsx-m);
+}
+
+.xlsx-divider {
+    border:     none;
+    border-top: 1px solid #e0e0e0;
+    margin:     0;
+}
+
+.xlsx-field-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap:     var(--xlsx-gap);
+}
+
+.xlsx-field-row--with-btn {
+    grid-template-columns: repeat(3, 1fr) auto;
+    align-items: end;
+}
+
+.xlsx-field em {
+    font-style:  normal;
+    font-size:   11px;
+    color:       var(--xlsx-muted);
+    margin-left: 4px;
+}
+
+/* ----------------------------------------------------------------
+   Meta keys panel (right column)
+   ---------------------------------------------------------------- */
+
+.xlsx-meta-panel {
+    position: sticky;
+    top:      52px; /* below WP admin bar */
+}
+
+.xlsx-meta-panel-empty {
+    color: var(--xlsx-muted);
+    font-size: var(--xlsx-s);
+}
+
+.xlsx-meta-panel-empty p { margin: 0; }
+
+.xlsx-meta-list {
+    display:        flex;
+    flex-direction: column;
+    gap:            6px;
+    max-height:     60vh;
+    overflow-y:     auto;
+}
+
+.xlsx-meta-item {
+    display:       flex;
+    align-items:   center;
+    gap:           8px;
+    padding:       7px 10px;
+    border:        1px solid var(--xlsx-border);
+    border-radius: var(--xlsx-radius);
+    font-size:     var(--xlsx-s);
+    background:    var(--xlsx-white);
+    cursor:        grab;
+    transition:    background .15s;
+    user-select:   none;
+    overflow:      hidden;
+    white-space:   nowrap;
+    text-overflow: ellipsis;
+}
+
+.xlsx-meta-item:hover {
+    background: var(--xlsx-yellow);
+}
+
+.xlsx-meta-item.dragging {
+    opacity:    .5;
+    cursor:     grabbing;
+    background: var(--xlsx-yellow);
+}
+
+.xlsx-meta-drag-icon {
+    color:       var(--xlsx-muted);
+    font-size:   16px;
+    flex-shrink: 0;
+}
+
+.xlsx-meta-item--postfield {
+    background: #fffde7;
+}
+
+.xlsx-meta-item--postfield:hover {
+    background: var(--xlsx-yellow);
+}
+
+.xlsx-meta-badge {
+    font-size:     10px;
+    font-weight:   700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    background:    var(--xlsx-yellow);
+    border:        1px solid var(--xlsx-black);
+    border-radius: 3px;
+    padding:       1px 4px;
+    flex-shrink:   0;
+}
+
+.xlsx-meta-key {
+    color:     var(--xlsx-muted);
+    font-size: 11px;
+}
+
+.xlsx-meta-no-type {
+    font-size:  var(--xlsx-s);
+    color:      var(--xlsx-muted);
+    padding:    8px 0;
+    font-style: italic;
+}
+
+/* ----------------------------------------------------------------
+   Meta filter buttons
+   ---------------------------------------------------------------- */
+
+.xlsx-meta-filters {
+    display: flex;
+    gap:     6px;
+}
+
+.xlsx-filter-btn {
+    flex:            1;
+    padding:         5px 0;
+    font-family:     var(--xlsx-font);
+    font-size:       var(--xlsx-s);
+    font-weight:     500;
+    border:          1px solid var(--xlsx-border);
+    border-radius:   var(--xlsx-radius);
+    background:      var(--xlsx-white);
+    color:           var(--xlsx-text);
+    cursor:          pointer;
+    transition:      background .15s, color .15s;
+    outline:         0;
+}
+
+.xlsx-filter-btn:hover {
+    background: #f5f5f5;
+}
+
+.xlsx-filter-btn.xlsx-filter-active {
+    background: var(--xlsx-yellow);
+    color:      var(--xlsx-black);
+    border-color: var(--xlsx-border);
+}
+
+/* ----------------------------------------------------------------
+   File picker row
+   ---------------------------------------------------------------- */
+
+.xlsx-file-row {
+    display:     flex;
+    align-items: center;
+    gap:         8px;
+}
+
+.xlsx-file-display {
+    flex:          1;
+    display:       flex;
+    align-items:   center;
+    gap:           8px;
+    height:        var(--xlsx-input-h);
+    padding:       0 10px;
+    border:        1px solid var(--xlsx-border);
+    border-radius: var(--xlsx-radius);
+    background:    var(--xlsx-white);
+    font-size:     var(--xlsx-s);
+    overflow:      hidden;
+}
+
+.xlsx-file-icon {
+    font-size:   15px;
+    flex-shrink: 0;
+}
+
+.xlsx-file-icon--empty {
+    opacity: .4;
+}
+
+.xlsx-file-display--cached {
+    background:   #f0faf0;
+    border-color: #4caf50;
+    cursor:       pointer;
+}
+
+.xlsx-file-display--cached:hover {
+    background: #e6f7e6;
+}
+
+.xlsx-file-name {
+    font-weight:   500;
+    overflow:      hidden;
+    text-overflow: ellipsis;
+    white-space:   nowrap;
+    flex:          1;
+}
+
+.xlsx-file-name--empty {
+    color:       var(--xlsx-muted);
+    font-weight: 400;
+}
+
+.xlsx-file-size {
+    color:       var(--xlsx-muted);
+    font-size:   11px;
+    flex-shrink: 0;
+}
+
+.xlsx-btn-danger {
+    background:   var(--xlsx-white);
+    border-color: #aaa;
+    color:        #aaa;
+    font-size:    18px;
+    font-weight:  400;
+}
+
+.xlsx-btn-danger:hover,
+.xlsx-btn-danger:focus {
+    background:   #c00;
+    border-color: #c00;
+    color:        var(--xlsx-white);
+}
