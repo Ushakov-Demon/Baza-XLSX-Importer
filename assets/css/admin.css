@@ -498,3 +498,33 @@
     border-color: #c00;
     color:        var(--xlsx-white);
 }
+
+/* ── Mode tabs ─────────────────────────────────────────────── */
+
+.xlsx-mode-tabs {
+    display:    flex;
+    gap:        4px;
+}
+
+.xlsx-mode-tab {
+    padding:        6px 14px;
+    font-size:      var(--xlsx-s);
+    font-weight:    600;
+    font-family:    var(--xlsx-font);
+    border:         2px solid var(--xlsx-border);
+    border-radius:  var(--xlsx-radius);
+    background:     var(--xlsx-white);
+    color:          var(--xlsx-text);
+    cursor:         pointer;
+    transition:     background .15s, color .15s;
+}
+
+.xlsx-mode-tab:hover {
+    background: var(--xlsx-black);
+    color:      var(--xlsx-white);
+}
+
+.xlsx-mode-tab--active {
+    background: var(--xlsx-black);
+    color:      var(--xlsx-white);
+}

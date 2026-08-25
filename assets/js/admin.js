@@ -106,6 +106,18 @@
         });
     });
 
+    /* ── Mode tabs: Post Type / Custom Table ────────────────── */
+
+    var modeInput = document.getElementById('xlsx_import_mode');
+
+    document.querySelectorAll('.xlsx-mode-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            if (!modeInput) return;
+            modeInput.value = this.dataset.mode;
+            this.closest('form').submit();
+        });
+    });
+
     /* ── Test button: force limit=1 offset=0 ────────────────── */
 
     var testBtn = document.querySelector('[name="xlsx_import_submit"][value="test"]');

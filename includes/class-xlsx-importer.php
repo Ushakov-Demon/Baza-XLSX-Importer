@@ -111,12 +111,28 @@ class Baza_Xlsx_Importer {
             $this->handle_import();
         }
 
-        $post_types    = get_post_types(['public' => true], 'objects');
-        $current_type  = $_POST['post_type'] ?? '';
-        $meta_keys     = $current_type ? $this->get_meta_keys($current_type) : [];
+        // All post types except purely internal WP ones
+        $internal_types = [
+            'revision', 'nav_menu_item', 'custom_css', 'customize_changeset',
+            'oembed_cache', 'user_request', 'wp_block', 'wp_template',
+            'wp_template_part', 'wp_global_styles', 'wp_navigation',
+            'wp_font_family', 'wp_font_face',
+        ];
+        $post_types = array_filter(
+            get_post_types([], 'objects'),
+            fn($pt) => !in_array($pt->name, $internal_types, true)
+        );
+
+        $import_mode   = sanitize_text_field($_POST['import_mode'] ?? 'post');
+        $current_type  = sanitize_text_field($_POST['post_type'] ?? '');
+        $meta_keys     = ($import_mode === 'post' && $current_type) ? $this->get_meta_keys($current_type) : [];
         $post_fields   = self::post_fields();
         $post_statuses = self::post_statuses();
         $cached_file   = $this->get_cached_file();
+
+        $db_tables      = $this->get_db_tables();
+        $current_table  = sanitize_text_field($_POST['db_table'] ?? '');
+        $table_columns  = ($import_mode === 'table' && $current_table) ? $this->get_table_columns($current_table) : [];
 
         include XLSX_IMPORTER_DIR . '/views/admin-page.php';
     }
@@ -157,9 +173,10 @@ class Baza_Xlsx_Importer {
             return;
         }
 
+        $import_mode    = sanitize_text_field($_POST['import_mode'] ?? 'post');
         $format         = sanitize_text_field($_POST['file_format'] ?? 'auto');
-        $post_type      = sanitize_text_field($_POST['post_type']);
-        $template       = trim(sanitize_text_field($_POST['title_template']));
+        $post_type      = sanitize_text_field($_POST['post_type'] ?? '');
+        $template       = trim(sanitize_text_field($_POST['title_template'] ?? ''));
         $default_status = sanitize_key($_POST['post_status'] ?? 'publish');
         $mapping        = $_POST['mapping'] ?? [];
         $unique         = $_POST['unique'] ?? [];
@@ -173,7 +190,9 @@ class Baza_Xlsx_Importer {
 
         $this->log(
             '--- Import started: mode=' . ($is_test ? 'TEST' : 'full') .
-            ' format=' . $format . ' post_type=' . $post_type . ' ---'
+            ' import_mode=' . $import_mode . ' format=' . $format .
+            ($import_mode === 'table' ? ' table=' . sanitize_text_field($_POST['db_table'] ?? '') : ' post_type=' . $post_type) .
+            ' ---'
         );
 
         try {
@@ -218,42 +237,98 @@ class Baza_Xlsx_Importer {
         $imported = 0;
         $updated  = 0;
 
-        foreach ($data as $row) {
-            if (count($row) !== count($headers)) {
-                continue;
+        if ($import_mode === 'table') {
+            // ── Custom DB table import ─────────────────────────────────────────
+            global $wpdb;
+
+            $table = sanitize_text_field($_POST['db_table'] ?? '');
+            $known = $this->get_db_tables();
+
+            if (!in_array($table, $known, true)) {
+                echo '<div class="error"><p>' . esc_html__('Invalid table selected.', 'baza-xlsx-importer') . '</p></div>';
+                return;
             }
 
-            $item = array_combine(
-                $headers,
-                array_map(fn($v) => is_string($v) ? trim($v) : $v, $row)
-            );
+            $unique_xlsx_col = sanitize_text_field($unique['column'] ?? '');
+            $unique_db_col   = sanitize_text_field($unique['meta']   ?? '');
 
-            $title = $template;
-            foreach ($item as $k => $v) {
-                $title = str_replace('{' . $k . '}', $this->cast($v, 'text'), $title);
+            foreach ($data as $row) {
+                if (count($row) !== count($headers)) continue;
+
+                $item = array_combine(
+                    $headers,
+                    array_map(fn($v) => is_string($v) ? trim($v) : $v, $row)
+                );
+
+                $db_row = [];
+                foreach ($mapping as $map) {
+                    if (empty($map['column']) || empty($map['meta'])) continue;
+                    $col   = $map['column'];
+                    $field = $map['meta'];
+                    $type  = $map['type'] ?? 'text';
+                    if (!isset($item[$col])) continue;
+                    $db_row[$field] = $this->cast($item[$col], $type);
+                }
+
+                if (empty($db_row)) continue;
+
+                // Deduplication by a DB column
+                $existing_id = 0;
+                if ($unique_xlsx_col && $unique_db_col && isset($item[$unique_xlsx_col])) {
+                    $existing_id = (int) $wpdb->get_var($wpdb->prepare(
+                        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                        "SELECT id FROM `{$table}` WHERE `{$unique_db_col}` = %s LIMIT 1",
+                        $item[$unique_xlsx_col]
+                    ));
+                }
+
+                if ($existing_id) {
+                    $wpdb->update($table, $db_row, ['id' => $existing_id]);
+                    $updated++;
+                } else {
+                    $wpdb->insert($table, $db_row);
+                    $imported++;
+                }
             }
-
-            $post_id = $this->find_duplicate($post_type, $unique, $item);
-
-            if ($post_id) {
-                wp_update_post(['ID' => $post_id, 'post_title' => $title]);
-                $updated++;
-            } else {
-                $post_id = wp_insert_post([
-                    'post_title'  => $title,
-                    'post_status' => $default_status,
-                    'post_type'   => $post_type,
-                ]);
-
-                if (is_wp_error($post_id)) {
-                    $this->log($post_id->get_error_message());
+        } else {
+            // ── WordPress post type import ─────────────────────────────────────
+            foreach ($data as $row) {
+                if (count($row) !== count($headers)) {
                     continue;
                 }
 
-                $imported++;
-            }
+                $item = array_combine(
+                    $headers,
+                    array_map(fn($v) => is_string($v) ? trim($v) : $v, $row)
+                );
 
-            $this->save_fields($post_id, $mapping, $item);
+                $title = $template;
+                foreach ($item as $k => $v) {
+                    $title = str_replace('{' . $k . '}', $this->cast($v, 'text'), $title);
+                }
+
+                $post_id = $this->find_duplicate($post_type, $unique, $item);
+
+                if ($post_id) {
+                    wp_update_post(['ID' => $post_id, 'post_title' => $title]);
+                    $updated++;
+                } else {
+                    $post_id = wp_insert_post([
+                        'post_title'  => $title,
+                        'post_status' => $default_status,
+                        'post_type'   => $post_type,
+                    ]);
+
+                    if (is_wp_error($post_id)) {
+                        $this->log($post_id->get_error_message());
+                        continue;
+                    }
+
+                    $imported++;
+                }
+
+                $this->save_fields($post_id, $mapping, $item);
+            }
         }
 
         $next_offset = $offset + $total;
@@ -522,6 +597,21 @@ class Baza_Xlsx_Importer {
     /* =====================================================
        DB Helpers
     ===================================================== */
+
+    private function get_db_tables(): array {
+        global $wpdb;
+        return $wpdb->get_col('SHOW TABLES');
+    }
+
+    private function get_table_columns(string $table): array {
+        global $wpdb;
+        if (!in_array($table, $this->get_db_tables(), true)) {
+            return [];
+        }
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $rows = $wpdb->get_results("DESCRIBE `{$table}`");
+        return array_column($rows, 'Field');
+    }
 
     private function get_meta_keys(string $post_type): array {
         global $wpdb;
